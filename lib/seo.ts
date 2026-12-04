@@ -389,6 +389,11 @@ export function siteGraph() {
         url,
         slogan: site.slogan,
         description: site.description,
+        logo: {
+          "@type": "ImageObject",
+          url: `${url}/logo.png`,
+        },
+        image: `${url}/logo.png`,
       },
     ],
   };

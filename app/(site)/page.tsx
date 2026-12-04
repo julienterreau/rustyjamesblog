@@ -384,7 +384,7 @@ function Foot({ article }: { article: ArticleSummary }) {
         <ShareArticle path={articlePath(article.slug)} title={article.title} />
       </div>
       <Link className="rc-more" href={articlePath(article.slug)}>
-        Consulter l’archive →
+        Consulter l’article →
       </Link>
     </div>
   );

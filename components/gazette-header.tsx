@@ -25,8 +25,11 @@ export function GazetteHeader() {
       <div className="head-in">
         <div className="head-brand">
           <Link className="brand notranslate" href="/" translate="no">
-            <span className="brand-name">Rusty James</span>
-            <span className="brand-sub">News</span>
+            <img className="brand-logo" src="/logo.png" alt="" width={40} height={44} />
+            <span className="brand-copy">
+              <span className="brand-name">Rusty James</span>
+              <span className="brand-sub">News</span>
+            </span>
           </Link>
           <span className="head-sep" aria-hidden="true" />
           <span className="head-tagline">Explorer. Questionner. Comprendre.</span>

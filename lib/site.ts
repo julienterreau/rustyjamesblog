@@ -28,5 +28,6 @@ export const site = {
   locale: "fr_FR",
   language: "fr-FR",
   themeColor: "#8B1A1A",
+  logo: "/logo.png",
   defaultOgImage: "/gazette/capitol-hero.jpg",
 };

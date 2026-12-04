@@ -98,7 +98,9 @@ font font{background-color:transparent!important;box-shadow:none!important;posit
 .head-in{max-width:76rem;margin:0 auto;padding:0 1rem;height:4rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
 .head-brand{display:flex;align-items:center;gap:1rem;min-width:0}
 .head-end{display:flex;align-items:center;justify-content:flex-end;gap:.5rem;margin-left:auto;height:100%}
-.brand{display:flex;flex-direction:column;justify-content:center;min-width:max-content}
+.brand{display:flex;flex-direction:row;align-items:center;gap:.625rem;min-width:max-content}
+.brand-logo{width:2.5rem;height:2.75rem;object-fit:contain;flex-shrink:0;display:block}
+.brand-copy{display:flex;flex-direction:column;justify-content:center;min-width:0}
 .brand-name{font-family:var(--serif);font-weight:700;font-size:1.375rem;line-height:1;letter-spacing:-.02em;text-transform:uppercase;color:var(--paper)}
 .brand-sub{font-size:.625rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--red);margin-top:.125rem}
 .head-sep{width:1px;height:1.5rem;background:var(--line);flex-shrink:0}
