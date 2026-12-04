@@ -1,4 +1,5 @@
 import { ArticlePortable } from "@/components/article-portable";
+import { FeedlyBadge, FeedlyFollow } from "@/components/feedly-follow";
 import { ShareArticle } from "@/components/share-article";
 import { articlePath, formatDate, getArticle, resolveArchiveSlugs } from "@/lib/articles";
 import { JsonLd } from "@/components/json-ld";
@@ -83,13 +84,17 @@ async function ArticleView({ params }: { params: Promise<ArticleParams> }) {
       <div className="byline">
         <b>Par {article.author || "rusty james"}</b>
         {date ? <time dateTime={published}>{date}</time> : null}
-        <ShareArticle path={articlePath(article.slug)} title={article.title} />
+        <div className="byline-actions">
+          <ShareArticle path={articlePath(article.slug)} title={article.title} />
+          <FeedlyBadge />
+        </div>
       </div>
       {article.body?.length ? (
         <ArticlePortable body={article.body} title={article.title} />
       ) : article.content_html ? (
         <ArticleHtml html={article.content_html} title={article.title} />
       ) : null}
+      <FeedlyFollow />
     </article>
   );
 }

@@ -617,7 +617,23 @@ a.fil-btn,a.btn-ghost{display:inline-flex;align-items:center;justify-content:cen
   border-bottom:1px solid var(--line);padding-bottom:1rem;
   font-size:.6875rem;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;
 }
-.article .byline .share{margin-left:auto}
+.article .byline .byline-actions{margin-left:auto;display:flex;align-items:center;gap:1rem}
+.feedly-badge,.feedly-follow-btn{display:inline-flex;align-items:center;min-height:2.75rem;flex-shrink:0;transition:opacity .2s ease,transform .2s ease}
+.feedly-badge img,.feedly-follow-btn img{display:block;width:71px;height:28px}
+.feedly-badge:hover,.feedly-follow-btn:hover{opacity:.85}
+.feedly-badge:focus-visible,.feedly-follow-btn:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.feedly-follow{
+  margin-top:3rem;padding:1.25rem 1.5rem;border:1px solid var(--line);border-left:3px solid var(--red);
+  display:flex;align-items:center;justify-content:space-between;gap:1.25rem;
+}
+.feedly-follow-title{font-family:var(--serif);font-weight:700;font-size:1.125rem;color:var(--paper);margin:0}
+.feedly-follow-text{font-size:.8125rem;line-height:1.5;color:var(--muted);margin:.35rem 0 0}
+.feedly-follow-btn img{width:106px;height:42px}
+@media (max-width:767px){
+  .article .byline .byline-actions{margin-left:0;width:100%;justify-content:space-between}
+  .feedly-follow{flex-direction:column;align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){.feedly-badge,.feedly-follow-btn{transition:none}}
 .article .byline b{color:var(--paper);font-weight:700}
 .article-cover{width:100%;border:1px solid var(--line);margin:1.5rem 0 .5rem}
 .content{font-size:.9375rem;line-height:1.7333;color:#d9d4e8;margin-top:1.5rem} /* 15/26 */
