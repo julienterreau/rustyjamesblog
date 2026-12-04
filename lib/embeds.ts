@@ -60,6 +60,29 @@ function youtubeEmbedSrc(raw: string): string | null {
   return start ? `${base}?start=${start}` : base;
 }
 
+/** URL d'intégration YouTube pour un player contrôlé (live ou VOD). */
+export function youtubePlayerSrc(
+  input: string,
+  options: { autoplay?: boolean; muted?: boolean; live?: boolean } = {},
+): string | null {
+  const base = mediaEmbedSrc(input);
+  if (!base || !/youtube(?:-nocookie)?\.com\/embed\//i.test(base)) return null;
+  const url = new URL(base);
+  url.searchParams.set("rel", "0");
+  url.searchParams.set("modestbranding", "1");
+  url.searchParams.set("playsinline", "1");
+  if (options.live) {
+    url.searchParams.set("controls", "1");
+    url.searchParams.set("iv_load_policy", "3");
+  } else {
+    url.searchParams.set("enablejsapi", "1");
+    url.searchParams.set("controls", "0");
+  }
+  if (options.autoplay) url.searchParams.set("autoplay", "1");
+  url.searchParams.set("mute", options.muted === false ? "0" : "1");
+  return url.toString();
+}
+
 function parseYouTubeStart(value: string | null): number | null {
   if (!value) return null;
   if (/^\d+$/.test(value)) {

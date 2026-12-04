@@ -1,4 +1,4 @@
-import { ArticleCover } from "@/components/article-cover";
+import { ArticleMedia } from "@/components/article-media";
 import { CoverImage } from "@/components/cover-image";
 import { ShareArticle } from "@/components/share-article";
 import { articlePath, formatDate, type ArticleSummary } from "@/lib/articles";
@@ -20,21 +20,21 @@ export function ArticleLink({
   const date = formatDate(article.published_at);
   return (
     <article className={stretch ? "archive-card is-stretch" : "archive-card"}>
+      {image ? (
+        <div className="archive-card-media">
+          <ArticleMedia
+            title={article.title}
+            tags={article.tags}
+            slug={article.slug}
+            image={article.image}
+            videoUrl={article.videoUrl}
+            live={article.live}
+            liveYoutubeUrl={article.liveYoutubeUrl}
+            priority={priority}
+          />
+        </div>
+      ) : null}
       <Link href={articlePath(article.slug)} className="archive-card-link group">
-        {image ? (
-          article.image ? (
-            <CoverImage
-              src={article.image}
-              alt=""
-              width={640}
-              height={360}
-              priority={priority}
-              className="aspect-[16/9] w-full bg-[#161616] object-cover"
-            />
-          ) : (
-            <ArticleCover title={article.title} tags={article.tags} slug={article.slug} />
-          )
-        ) : null}
         <h3
           className={`text-[15px] font-bold leading-snug underline-offset-2 transition-colors group-hover:underline ${
             tone === "accent" ? "text-[#ff5262] group-hover:text-[#f5f0e9]" : "text-[#f5f0e9]"

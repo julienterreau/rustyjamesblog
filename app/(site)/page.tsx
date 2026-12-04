@@ -1,7 +1,7 @@
-import { ArticleCover } from "@/components/article-cover";
-import { CoverImage } from "@/components/cover-image";
+import { ArticleMedia } from "@/components/article-media";
 import { articlePath, getGazette, type ArticleSummary } from "@/lib/articles";
 import { THEMES, themeById } from "@/lib/themes";
+import { FeedlyBadge } from "@/components/feedly-follow";
 import { GazetteSubscribe } from "@/components/gazette-subscribe";
 import { ShareArticle } from "@/components/share-article";
 import { ReaderMap } from "@/components/visits/reader-map";
@@ -379,7 +379,10 @@ async function HomeReaders() {
 function Foot({ article }: { article: ArticleSummary }) {
   return (
     <div className="rc-foot">
-      <ShareArticle path={articlePath(article.slug)} title={article.title} />
+      <div className="rc-foot-actions">
+        <FeedlyBadge />
+        <ShareArticle path={articlePath(article.slug)} title={article.title} />
+      </div>
       <Link className="rc-more" href={articlePath(article.slug)}>
         Consulter l’archive →
       </Link>
@@ -392,11 +395,16 @@ function Lead({ article }: { article: ArticleSummary }) {
   return (
     <article className="lead-card">
       <div className="lc-media">
-        {article.image ? (
-          <CoverImage src={article.image} alt="" priority bare fill />
-        ) : (
-          <ArticleCover title={article.title} tags={article.tags} slug={article.slug} />
-        )}
+        <ArticleMedia
+          title={article.title}
+          tags={article.tags}
+          slug={article.slug}
+          image={article.image}
+          videoUrl={article.videoUrl}
+          live={article.live}
+          liveYoutubeUrl={article.liveYoutubeUrl}
+          priority
+        />
       </div>
       <div className="lc-body">
         <div className="rc-meta">
@@ -418,11 +426,15 @@ function Row({ article }: { article: ArticleSummary }) {
   return (
     <article className="row-card has-media">
       <div className="rc-media">
-        {article.image ? (
-          <CoverImage src={article.image} alt="" bare fill />
-        ) : (
-          <ArticleCover title={article.title} tags={article.tags} slug={article.slug} />
-        )}
+        <ArticleMedia
+          title={article.title}
+          tags={article.tags}
+          slug={article.slug}
+          image={article.image}
+          videoUrl={article.videoUrl}
+          live={article.live}
+          liveYoutubeUrl={article.liveYoutubeUrl}
+        />
       </div>
       <div className="rc-body">
         <div className="rc-meta">

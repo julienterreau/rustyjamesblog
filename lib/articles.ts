@@ -14,7 +14,19 @@ export type ArticleSummary = {
   author: string | null;
   tags: string[];
   image: string | null;
+  videoUrl: string | null;
+  live: boolean;
+  liveYoutubeUrl: string | null;
 };
+
+export function articleHasMedia(article: {
+  image?: string | null;
+  videoUrl?: string | null;
+  live?: boolean;
+  liveYoutubeUrl?: string | null;
+}) {
+  return Boolean(article.live && article.liveYoutubeUrl) || Boolean(article.videoUrl) || Boolean(article.image);
+}
 
 export type Article = ArticleSummary & {
   content_html: string | null;
@@ -93,6 +105,9 @@ type RawArticle = {
   tags?: unknown;
   imageUrls?: unknown;
   cover?: { ref?: string | null; crop?: unknown; hotspot?: unknown } | null;
+  videoUrl?: string | null;
+  live?: boolean | null;
+  liveYoutubeUrl?: string | null;
   categories?: unknown;
   legacyHtml?: string | null;
   body?: PortableTextBlock[] | null;
@@ -118,6 +133,9 @@ const ARTICLE_PROJECTION = `{
   tags,
   "imageUrls": imageUrls[0...4],
   "cover": cover{ "ref": asset._ref, crop, hotspot },
+  "videoUrl": coverVideo.asset->url,
+  live,
+  liveYoutubeUrl,
   "categories": categories[]._ref
 }`;
 
@@ -153,6 +171,10 @@ function toSummary(row: RawArticle): CatalogArticle | null {
     author: row.author ?? null,
     tags: asStrings(row.tags),
     image: coverImage(row),
+    videoUrl: typeof row.videoUrl === "string" && row.videoUrl ? row.videoUrl : null,
+    live: row.live === true,
+    liveYoutubeUrl:
+      typeof row.liveYoutubeUrl === "string" && row.liveYoutubeUrl.trim() ? row.liveYoutubeUrl.trim() : null,
     modified: iso(row.modifiedOn),
     categories: themeIds(row.categories),
     parisDay: place?.day ?? null,
@@ -181,6 +203,47 @@ async function loadCatalog() {
     const article = toSummary(row);
     return article ? [article] : [];
   }).sort(compareArticles);
+}
+
+/** Live change souvent : court cache, même tag `articles` pour invalidation webhook. */
+async function loadLiveArticle() {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 30, expire: 120 });
+  cacheTag("articles");
+  const row = await apiClient.fetch<RawArticle | null>(
+    `*[_type == "article" && live == true] | order(_updatedAt desc)[0]${ARTICLE_PROJECTION}`,
+  );
+  return row ? toSummary(row) : null;
+}
+
+function applyLiveState(catalog: CatalogArticle[], live: CatalogArticle | null) {
+  if (!live) {
+    return catalog.some((article) => article.live)
+      ? catalog.map((article) => (article.live ? { ...article, live: false, liveYoutubeUrl: null } : article))
+      : catalog;
+  }
+
+  let found = false;
+  const next = catalog.map((article) => {
+    if (article.slug === live.slug) {
+      found = true;
+      return {
+        ...article,
+        image: live.image,
+        videoUrl: live.videoUrl,
+        live: true,
+        liveYoutubeUrl: live.liveYoutubeUrl,
+      };
+    }
+    return article.live ? { ...article, live: false, liveYoutubeUrl: null } : article;
+  });
+  if (found) return next;
+  return [live, ...next].sort(compareArticles);
+}
+
+async function getCatalog() {
+  const [catalog, live] = await Promise.all([loadCatalog(), loadLiveArticle()]);
+  return applyLiveState(catalog, live);
 }
 
 function fold(value: string) {
@@ -215,7 +278,7 @@ export async function listArticles(
   const month = period?.month && /^\d{4}-\d{2}$/.test(period.month) ? period.month : null;
   const fromYear = period?.fromYear && period.toYear ? Math.min(period.fromYear, period.toYear) : null;
   const toYear = period?.fromYear && period.toYear ? Math.max(period.fromYear, period.toYear) : null;
-  const catalog = await loadCatalog();
+  const catalog = await getCatalog();
   const matched = catalog.filter((article) => {
     if (filter && !article.tags.includes(filter)) return false;
     if (day && article.parisDay !== day) return false;
@@ -245,14 +308,14 @@ export async function listArticles(
 
 export async function latestArchiveMonth(tag?: string) {
   const filter = tag?.trim() || null;
-  const catalog = await loadCatalog();
+  const catalog = await getCatalog();
   const article = catalog.find((item) => item.published_at && (!filter || item.tags.includes(filter)));
   return article?.parisMonth ?? null;
 }
 
 export async function listArchiveDays(tag?: string) {
   const filter = tag?.trim() || null;
-  const catalog = await loadCatalog();
+  const catalog = await getCatalog();
   const days = new Set<string>();
   for (const article of catalog) {
     if (!article.parisDay) continue;
@@ -263,7 +326,7 @@ export async function listArchiveDays(tag?: string) {
 }
 
 export async function getHomepage() {
-  const catalog = await loadCatalog();
+  const catalog = await getCatalog();
   const counts = new Map<string, number>();
   for (const article of catalog) {
     for (const tag of article.tags) {
@@ -300,7 +363,7 @@ export async function resolveArchiveSlugs(paths: string[]) {
   ];
   const cleanedSet = new Set(cleaned);
   const leafSet = new Set(leaves);
-  const catalog = await loadCatalog();
+  const catalog = await getCatalog();
   const slugs = catalog
     .filter((article) => {
       const plain = article.slug.replace(/\.html?$/i, "");
@@ -347,6 +410,9 @@ export async function getArticle(slug: string) {
       tags,
       "imageUrls": imageUrls[0...4],
       "cover": cover{ "ref": asset._ref, crop, hotspot },
+      "videoUrl": coverVideo.asset->url,
+      live,
+      liveYoutubeUrl,
       "categories": categories[]._ref,
       legacyHtml,
       body
@@ -364,7 +430,7 @@ export async function getArticle(slug: string) {
 }
 
 export async function listSitemapArticles() {
-  const catalog = await loadCatalog();
+  const catalog = await getCatalog();
   return catalog.map((article) => ({
     slug: article.slug,
     updated: article.modified ?? article.published_at,
@@ -372,7 +438,7 @@ export async function listSitemapArticles() {
 }
 
 export async function listFeedArticles(limit = 30) {
-  const catalog = await loadCatalog();
+  const catalog = await getCatalog();
   return catalog.slice(0, limit).map((article) => ({
     slug: article.slug,
     title: article.title,
@@ -414,7 +480,7 @@ export async function getGazette(options: {
   const needleFold = needle ? fold(needle) : null;
   const year = options.year && options.year >= 2000 && options.year <= 2100 ? options.year : null;
   const limit = Math.min(Math.max(options.limit, 1), 80);
-  const catalog = await loadCatalog();
+  const catalog = await getCatalog();
 
   const matched = catalog.filter((article) => {
     if (theme) {

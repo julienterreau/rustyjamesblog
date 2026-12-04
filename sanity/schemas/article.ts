@@ -1,4 +1,6 @@
 import { CategoriesInput } from "../components/categories-input";
+import { LiveExclusiveInput } from "../components/live-exclusive-input";
+import { mediaEmbedSrc } from "@/lib/embeds";
 import { defineField, defineType } from "sanity";
 import { body } from "./objects";
 
@@ -63,6 +65,39 @@ export const article = defineType({
           type: "string",
         }),
       ],
+    }),
+    defineField({
+      name: "coverVideo",
+      title: "Vidéo de couverture",
+      type: "file",
+      group: "publication",
+      options: { accept: "video/*" },
+      description: "Si une vidéo est présente, elle remplace l’image sur la home et les listes.",
+    }),
+    defineField({
+      name: "live",
+      title: "Live",
+      type: "boolean",
+      group: "publication",
+      initialValue: false,
+      description: "Un seul article peut être en live. Active le lecteur YouTube live à la place de l’image/vidéo.",
+      components: { input: LiveExclusiveInput },
+    }),
+    defineField({
+      name: "liveYoutubeUrl",
+      title: "Lien YouTube live",
+      type: "url",
+      group: "publication",
+      description: "Adresse du live YouTube (watch, live ou code iframe) affichée à la place de la couverture.",
+      hidden: ({ parent }) => !parent?.live,
+      validation: (rule) =>
+        rule.custom((value, context) => {
+          const parent = context.parent as { live?: boolean } | undefined;
+          if (!parent?.live) return true;
+          if (typeof value !== "string" || !value.trim()) return "Indiquez le lien YouTube du live.";
+          if (!mediaEmbedSrc(value)) return "Adresse YouTube non reconnue.";
+          return true;
+        }),
     }),
     defineField({
       name: "coverUrl",
