@@ -69,8 +69,8 @@ export async function GazetteFooter() {
             <a href="#top">Haut de page</a>
             <span className="foot-made">
               Made by{" "}
-              <a href="https://brandionary.com" target="_blank" rel="noopener noreferrer">
-                Brandionary
+              <a href="https://unpathstudio.com" target="_blank" rel="noopener noreferrer">
+                unpath Studio
               </a>
             </span>
           </span>
