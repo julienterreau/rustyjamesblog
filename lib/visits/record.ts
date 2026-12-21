@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { apiClient } from "@/sanity/lib/client";
-import { writeClient } from "@/sanity/lib/write-client";
+import { insertVisit, updateVisitDuration } from "@/lib/visits/db";
 import {
   articleSlugFromPath,
   classifyAgent,
@@ -38,9 +38,8 @@ export async function recordVisit(headers: Headers, body: Incoming) {
   const article = slug ? await findArticle(slug) : null;
   const id = `visit-${randomUUID()}`;
 
-  await writeClient.create({
-    _id: id,
-    _type: "visit",
+  await insertVisit({
+    id,
     occurredAt: new Date().toISOString(),
     path,
     country: place.country,
@@ -54,11 +53,9 @@ export async function recordVisit(headers: Headers, body: Incoming) {
     utmMedium: utm.medium || null,
     utmCampaign: utm.campaign || null,
     visitorId: visitorHash(ip, userAgent),
-    durationSec: null,
     articleTitle: article?.title ?? null,
     articleCategory: article?.category ?? null,
     articleSlug: article?.slug ?? null,
-    seeded: false,
   });
 
   return id;
@@ -69,9 +66,7 @@ export async function recordDuration(id: unknown, seconds: unknown) {
   const value = typeof seconds === "number" ? seconds : Number(seconds);
   if (!Number.isFinite(value) || value < 1) return;
   const durationSec = Math.min(1800, Math.round(value));
-  const existing = await writeClient.fetch<{ _id: string } | null>(`*[_id == $id && _type == "visit"][0]{ _id }`, { id });
-  if (!existing) return;
-  await writeClient.patch(id).set({ durationSec }).commit();
+  await updateVisitDuration(id, durationSec);
 }
 
 async function findArticle(slug: string) {

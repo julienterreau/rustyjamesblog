@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { articlePath } from "@/lib/articles";
-import { apiClient } from "@/sanity/lib/client";
+import { countOnlineVisitors, countVisits, listRecentVisits, listVisits } from "@/lib/visits/db";
 import { countryCentroid } from "@/lib/visits/country-centroids";
 import { projectCity } from "@/lib/visits/projection";
 import type {
@@ -19,18 +19,13 @@ import type {
   VisitorStats,
 } from "@/lib/visits/types";
 
-const LIMIT = 12000;
+const LIMIT = 50000;
 const SOURCE_HINT: Record<string, string> = {
   Facebook: "Réseau social",
   Google: "Recherche",
   Telegram: "Messagerie",
   X: "Réseau social",
 };
-
-const ROW = `{
-  occurredAt, path, country, city, latitude, longitude, device, client, source,
-  visitorId, durationSec, articleTitle, articleCategory, articleSlug
-}`;
 
 type Range = { from: Date; to: Date; previousFrom: Date | null };
 
@@ -41,8 +36,8 @@ export async function getArchiveVisits() {
   "use cache";
   cacheLife({ stale: 60, revalidate: 60, expire: 600 });
   cacheTag("visits");
-  const recorded = await apiClient.fetch<number>(`count(*[_type == "visit" && seeded != true])`);
-  const extra = typeof recorded === "number" && Number.isFinite(recorded) ? Math.max(0, Math.floor(recorded)) : 0;
+  const recorded = await countVisits();
+  const extra = Number.isFinite(recorded) ? Math.max(0, Math.floor(recorded)) : 0;
   return ARCHIVE_BASELINE + extra;
 }
 
@@ -75,27 +70,16 @@ function periodRange(period: Period, now: Date): Range {
 }
 
 async function fetchRows(from: Date, to: Date) {
-  const rows = await apiClient.fetch<VisitRow[]>(
-    `*[_type == "visit" && occurredAt >= $from && occurredAt < $to] | order(occurredAt desc)[0...${LIMIT}] ${ROW}`,
-    { from: from.toISOString(), to: to.toISOString() },
-  );
-  return Array.isArray(rows) ? rows : [];
+  const rows = await listVisits(from, to, LIMIT);
+  return rows;
 }
 
 async function queryLive(): Promise<LiveSnapshot> {
-  const since = new Date(Date.now() - 5 * 60 * 1000).toISOString();
-  const [online, rows] = await Promise.all([
-    apiClient.fetch<number>(`count(array::unique(*[_type == "visit" && occurredAt >= $since].visitorId))`, { since }),
-    apiClient.fetch<Array<VisitRow & { _id?: string }>>(
-      `*[_type == "visit"] | order(occurredAt desc)[0...10]{
-        _id, occurredAt, path, country, city, latitude, longitude, device, client, source,
-        visitorId, durationSec, articleTitle, articleCategory, articleSlug
-      }`,
-    ),
-  ]);
+  const since = new Date(Date.now() - 5 * 60 * 1000);
+  const [online, rows] = await Promise.all([countOnlineVisitors(since), listRecentVisits(10)]);
   return {
-    online: typeof online === "number" ? online : 0,
-    visits: (Array.isArray(rows) ? rows : []).map((row, index) => toLive(row, row._id || `live-${index}`)),
+    online,
+    visits: rows.map((row, index) => toLive(row, row.id || `live-${index}`)),
   };
 }
 
