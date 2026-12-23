@@ -1,4 +1,5 @@
 import { CategoriesInput } from "../components/categories-input";
+import { FlagsInput } from "../components/flags-input";
 import { LiveExclusiveInput } from "../components/live-exclusive-input";
 import { mediaEmbedSrc } from "@/lib/embeds";
 import { defineField, defineType } from "sanity";
@@ -146,6 +147,8 @@ export const article = defineType({
       group: "publication",
       of: [{ type: "string" }],
       options: { list: flags },
+      description: "Épinglé place l’article tout en haut de l’accueil et des listes. Un seul article peut être épinglé.",
+      components: { input: FlagsInput },
     }),
     defineField({
       name: "publishedAt",

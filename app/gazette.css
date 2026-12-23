@@ -809,6 +809,10 @@ a.fil-btn,a.btn-ghost{display:inline-flex;align-items:center;justify-content:cen
 .archive-card-date{font-size:.75rem;color:var(--muted)}
 .share{position:relative}
 .share.is-open{z-index:40}
+.share.is-open::after{
+  content:"";position:absolute;left:0;right:0;top:100%;height:.4rem;
+}
+.share.is-open:has(.share-menu.is-up)::after{top:auto;bottom:100%}
 .share-btn{
   display:inline-flex;align-items:center;gap:.35rem;
   min-height:2rem;padding:0;color:#fff;opacity:1;

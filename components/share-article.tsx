@@ -1,7 +1,15 @@
 "use client";
 
 import { getSiteUrl } from "@/lib/site";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from "react";
 
 type ShareArticleProps = {
   path: string;
@@ -111,6 +119,7 @@ export function ShareArticle({ path, title }: ShareArticleProps) {
   const [end, setEnd] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const closeTimer = useRef<number>(0);
   const menuId = useId();
 
   useEffect(() => {
@@ -136,6 +145,10 @@ export function ShareArticle({ path, title }: ShareArticleProps) {
     if (!open) setCopied(false);
   }, [open]);
 
+  useEffect(() => {
+    return () => window.clearTimeout(closeTimer.current);
+  }, []);
+
   async function onCopy() {
     const url = pageUrl(path);
     try {
@@ -154,21 +167,55 @@ export function ShareArticle({ path, title }: ShareArticleProps) {
     setCopied(true);
   }
 
-  function onShare() {
-    if (open) {
-      setOpen(false);
-      return;
-    }
+  function placeMenu() {
     const box = buttonRef.current?.getBoundingClientRect();
     setUp(Boolean(box && box.bottom + 500 > window.innerHeight && box.top > 500));
     setEnd(Boolean(box && box.left + 300 > window.innerWidth));
+  }
+
+  function openMenu() {
+    window.clearTimeout(closeTimer.current);
+    placeMenu();
     setOpen(true);
+  }
+
+  function closeMenu() {
+    window.clearTimeout(closeTimer.current);
+    setOpen(false);
+  }
+
+  function hoverOpen(event: ReactPointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== "mouse") return;
+    openMenu();
+  }
+
+  function hoverClose(event: ReactPointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== "mouse") return;
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setOpen(false), 160);
+  }
+
+  function onShare(event: MouseEvent<HTMLButtonElement>) {
+    if (event.detail !== 0 && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      openMenu();
+      return;
+    }
+    if (open) {
+      closeMenu();
+      return;
+    }
+    openMenu();
   }
 
   const place = `${up ? " is-up" : ""}${end ? " is-end" : ""}`;
 
   return (
-    <div className={open ? "share is-open" : "share"} ref={rootRef}>
+    <div
+      className={open ? "share is-open" : "share"}
+      ref={rootRef}
+      onPointerEnter={hoverOpen}
+      onPointerLeave={hoverClose}
+    >
       <button
         ref={buttonRef}
         className="share-btn"

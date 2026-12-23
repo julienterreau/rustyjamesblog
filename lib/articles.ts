@@ -241,9 +241,31 @@ function applyLiveState(catalog: CatalogArticle[], live: CatalogArticle | null) 
   return [live, ...next].sort(compareArticles);
 }
 
+/**
+ * L'épingle n'est valable que si un seul article la porte. L'import d'origine a laissé
+ * ce drapeau sur des centaines d'articles : ils restent à leur date tant que le Studio
+ * n'a pas désigné un article unique.
+ */
+async function loadPinnedSlug() {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 30, expire: 120 });
+  cacheTag("articles");
+  const slugs = await apiClient.fetch<string[]>(
+    `*[_type == "article" && "pinned" in flags && defined(slug.current)][0...2].slug.current`,
+  );
+  return slugs.length === 1 ? slugs[0] : null;
+}
+
 async function getCatalog() {
   const [catalog, live] = await Promise.all([loadCatalog(), loadLiveArticle()]);
   return applyLiveState(catalog, live);
+}
+
+/** Catalogue des listes visibles : l'article épinglé d'abord, puis l'ordre chronologique. */
+async function getPinnedCatalog() {
+  const [catalog, slug] = await Promise.all([getCatalog(), loadPinnedSlug()]);
+  const pinned = slug ? catalog.find((article) => article.slug === slug) : undefined;
+  return pinned ? [pinned, ...catalog.filter((article) => article !== pinned)] : catalog;
 }
 
 function fold(value: string) {
@@ -278,7 +300,7 @@ export async function listArticles(
   const month = period?.month && /^\d{4}-\d{2}$/.test(period.month) ? period.month : null;
   const fromYear = period?.fromYear && period.toYear ? Math.min(period.fromYear, period.toYear) : null;
   const toYear = period?.fromYear && period.toYear ? Math.max(period.fromYear, period.toYear) : null;
-  const catalog = await getCatalog();
+  const catalog = await getPinnedCatalog();
   const matched = catalog.filter((article) => {
     if (filter && !article.tags.includes(filter)) return false;
     if (day && article.parisDay !== day) return false;
@@ -480,9 +502,9 @@ export async function getGazette(options: {
   const needleFold = needle ? fold(needle) : null;
   const year = options.year && options.year >= 2000 && options.year <= 2100 ? options.year : null;
   const limit = Math.min(Math.max(options.limit, 1), 80);
-  const catalog = await getCatalog();
+  const [catalog, ordered] = await Promise.all([getCatalog(), getPinnedCatalog()]);
 
-  const matched = catalog.filter((article) => {
+  const matched = ordered.filter((article) => {
     if (theme) {
       if (!article.categories.includes(theme.id)) return false;
     } else if (tags.length && !tags.some((tag) => article.tags.includes(tag))) {
