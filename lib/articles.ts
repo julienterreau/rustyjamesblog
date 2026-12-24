@@ -25,7 +25,7 @@ export function articleHasMedia(article: {
   live?: boolean;
   liveYoutubeUrl?: string | null;
 }) {
-  return Boolean(article.live && article.liveYoutubeUrl) || Boolean(article.videoUrl) || Boolean(article.image);
+  return Boolean(article.liveYoutubeUrl) || Boolean(article.videoUrl) || Boolean(article.image);
 }
 
 export type Article = ArticleSummary & {
@@ -219,7 +219,7 @@ async function loadLiveArticle() {
 function applyLiveState(catalog: CatalogArticle[], live: CatalogArticle | null) {
   if (!live) {
     return catalog.some((article) => article.live)
-      ? catalog.map((article) => (article.live ? { ...article, live: false, liveYoutubeUrl: null } : article))
+      ? catalog.map((article) => (article.live ? { ...article, live: false } : article))
       : catalog;
   }
 
@@ -235,7 +235,7 @@ function applyLiveState(catalog: CatalogArticle[], live: CatalogArticle | null) 
         liveYoutubeUrl: live.liveYoutubeUrl,
       };
     }
-    return article.live ? { ...article, live: false, liveYoutubeUrl: null } : article;
+    return article.live ? { ...article, live: false } : article;
   });
   if (found) return next;
   return [live, ...next].sort(compareArticles);

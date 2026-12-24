@@ -71,16 +71,18 @@ export function youtubePlayerSrc(
   url.searchParams.set("rel", "0");
   url.searchParams.set("modestbranding", "1");
   url.searchParams.set("playsinline", "1");
-  if (options.live) {
-    url.searchParams.set("controls", "1");
-    url.searchParams.set("iv_load_policy", "3");
-  } else {
-    url.searchParams.set("enablejsapi", "1");
-    url.searchParams.set("controls", "0");
-  }
+  url.searchParams.set("enablejsapi", "1");
+  url.searchParams.set("controls", "1");
+  if (options.live) url.searchParams.set("iv_load_policy", "3");
   if (options.autoplay) url.searchParams.set("autoplay", "1");
   url.searchParams.set("mute", options.muted === false ? "0" : "1");
   return url.toString();
+}
+
+/** Vignette YouTube, utilisée quand l'article n'a pas d'image de couverture. */
+export function youtubeThumbnail(input: string): string | null {
+  const id = mediaEmbedSrc(input)?.match(/youtube(?:-nocookie)?\.com\/embed\/([\w-]+)/i)?.[1];
+  return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null;
 }
 
 function parseYouTubeStart(value: string | null): number | null {

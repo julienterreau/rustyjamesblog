@@ -1,7 +1,7 @@
 import { CategoriesInput } from "../components/categories-input";
 import { FlagsInput } from "../components/flags-input";
 import { LiveExclusiveInput } from "../components/live-exclusive-input";
-import { mediaEmbedSrc } from "@/lib/embeds";
+import { youtubePlayerSrc } from "@/lib/embeds";
 import { defineField, defineType } from "sanity";
 import { body } from "./objects";
 
@@ -81,22 +81,22 @@ export const article = defineType({
       type: "boolean",
       group: "publication",
       initialValue: false,
-      description: "Un seul article peut être en live. Active le lecteur YouTube live à la place de l’image/vidéo.",
+      description: "Seulement pour un direct en cours, sur un seul article à la fois. Pour une vidéo YouTube normale, laissez décoché et remplissez le lien YouTube.",
       components: { input: LiveExclusiveInput },
     }),
     defineField({
       name: "liveYoutubeUrl",
-      title: "Lien YouTube live",
+      title: "Lien YouTube (vidéo ou live)",
       type: "url",
       group: "publication",
-      description: "Adresse du live YouTube (watch, live ou code iframe) affichée à la place de la couverture.",
-      hidden: ({ parent }) => !parent?.live,
+      description: "Adresse YouTube ou code iframe. Live décoché : vidéo normale, sur autant d’articles que voulu. Live coché : direct. Une vidéo de couverture envoyée passe avant, sauf en live.",
       validation: (rule) =>
         rule.custom((value, context) => {
           const parent = context.parent as { live?: boolean } | undefined;
-          if (!parent?.live) return true;
-          if (typeof value !== "string" || !value.trim()) return "Indiquez le lien YouTube du live.";
-          if (!mediaEmbedSrc(value)) return "Adresse YouTube non reconnue.";
+          if (typeof value !== "string" || !value.trim()) {
+            return parent?.live ? "Indiquez le lien YouTube du live." : true;
+          }
+          if (!youtubePlayerSrc(value)) return "Adresse YouTube non reconnue.";
           return true;
         }),
     }),

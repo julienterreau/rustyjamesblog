@@ -2,7 +2,7 @@
 
 import { ArticleCover } from "@/components/article-cover";
 import { SanityImage } from "@/components/sanity-image";
-import { youtubePlayerSrc } from "@/lib/embeds";
+import { youtubePlayerSrc, youtubeThumbnail } from "@/lib/embeds";
 import { isSanityImage } from "@/sanity/lib/image";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
@@ -201,13 +201,19 @@ function YoutubeLive({
   className?: string;
 }) {
   const id = useId();
+  const frameRef = useRef<HTMLIFrameElement>(null);
   const src = youtubePlayerSrc(url, { autoplay: true, muted: false, live: true });
 
   useEffect(() => {
     if (!src) return;
     const entry: RegistryEntry = {
       id,
-      pause: () => undefined,
+      pause: () => {
+        frameRef.current?.contentWindow?.postMessage(
+          JSON.stringify({ event: "command", func: "pauseVideo", args: [] }),
+          "https://www.youtube-nocookie.com",
+        );
+      },
     };
     registry.add(entry);
     claimPlayback(entry);
@@ -222,11 +228,64 @@ function YoutubeLive({
     <div className={`article-media-shell article-media is-live${className ? ` ${className}` : ""}`}>
       <span className="article-media-live">Live</span>
       <iframe
+        ref={frameRef}
         src={src}
         title="Live YouTube"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
         allowFullScreen
       />
+    </div>
+  );
+}
+
+/** Vidéo YouTube ordinaire : la couverture d'abord, le lecteur seulement au clic. */
+function YoutubeVideo({
+  src,
+  title,
+  className,
+  children,
+}: {
+  src: string;
+  title: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  const id = useId();
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    const entry: RegistryEntry = { id, pause: () => setPlaying(false) };
+    registry.add(entry);
+    return () => {
+      registry.delete(entry);
+    };
+  }, [id]);
+
+  return (
+    <div className={`article-media-shell article-media${className ? ` ${className}` : ""}`}>
+      {playing ? (
+        <iframe
+          src={src}
+          title={title}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+          allowFullScreen
+        />
+      ) : (
+        <>
+          {children}
+          <button
+            type="button"
+            className="article-media-toggle"
+            onClick={() => {
+              claimPlayback({ id, pause: () => setPlaying(false) });
+              setPlaying(true);
+            }}
+            aria-label={`Lire la vidéo : ${title}`}
+          >
+            <PlayIcon />
+          </button>
+        </>
+      )}
     </div>
   );
 }
@@ -248,6 +307,31 @@ export function ArticleMedia({
   if (videoUrl) {
     return <FileVideo src={videoUrl} className={className} />;
   }
+  const youtube = liveYoutubeUrl ? youtubePlayerSrc(liveYoutubeUrl, { autoplay: true, muted: false }) : null;
+  if (liveYoutubeUrl && youtube) {
+    return (
+      <YoutubeVideo src={youtube} title={title} className={className}>
+        <Cover
+          title={title}
+          tags={tags}
+          slug={slug}
+          image={image || youtubeThumbnail(liveYoutubeUrl)}
+          priority={priority}
+        />
+      </YoutubeVideo>
+    );
+  }
+  return <Cover title={title} tags={tags} slug={slug} image={image} priority={priority} className={className} />;
+}
+
+function Cover({
+  title,
+  tags,
+  slug,
+  image,
+  priority,
+  className,
+}: Pick<ArticleMediaProps, "title" | "tags" | "slug" | "image" | "priority" | "className">) {
   if (image) {
     if (isSanityImage(image)) {
       return <SanityImage src={image} alt="" priority={priority} fill className={className ?? "object-cover"} />;
