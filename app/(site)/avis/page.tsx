@@ -20,7 +20,10 @@ export default function ReviewsPage() {
         </nav>
         <p className="avis-kicker">Livre d&apos;or</p>
         <h1>Avis</h1>
-        <p className="avis-lede">Partagez votre ressenti. Les messages sont publics et apparaissent dès leur envoi.</p>
+        <p className="avis-lede">
+          Une question, un témoignage ou un message d&apos;encouragement ? Écrivez-nous dans le livre d&apos;or, je vous
+          répondrai avec plaisir !
+        </p>
       </header>
       <div className="avis-in">
         <section className="avis-write" aria-labelledby="avis-write">

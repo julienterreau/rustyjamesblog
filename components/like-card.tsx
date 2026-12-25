@@ -59,14 +59,14 @@ export function LikeCard() {
   const liked = likes?.liked ?? false;
 
   return (
-    <aside className="readers-count like-card notranslate" translate="no" aria-label="J’aime la carte des visiteurs">
+    <aside className="readers-count like-card notranslate" translate="no" aria-label="J’aime le site et la carte">
       <div>
         <p className="readers-label">J’aime</p>
         <p className="readers-total" aria-live="polite">
           {likes ? likes.count.toLocaleString("fr-FR") : "—"}
         </p>
         <p className="readers-where" role={failed ? "alert" : undefined}>
-          {failed ? "Votre like n’a pas été enregistré. Réessayez." : liked ? "Merci, vous aimez cette carte !" : "Vous aimez cette carte ?"}
+          {failed ? "Votre like n’a pas été enregistré. Réessayez." : liked ? "Merci pour votre encouragement !" : "Le nouveau site et notre carte vous plaisent ? Cliquez sur ❤️ pour nous encourager !"}
         </p>
       </div>
       <button type="button" className="like-btn" aria-pressed={liked} onClick={() => void toggle()}>
