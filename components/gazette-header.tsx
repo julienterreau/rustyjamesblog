@@ -6,10 +6,10 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 const LINKS = [
-  { href: "/", label: "Accueil" },
   { href: "/#une", label: "À la une" },
   { href: "/archives", label: "Archives" },
   { href: "/visiteurs", label: "Visiteurs" },
+  { href: "/avis", label: "Avis" },
   { href: "/#categories", label: "Catégories" },
 ];
 
@@ -17,7 +17,6 @@ export function GazetteHeader() {
   const pathname = usePathname();
   const [search, setSearch] = useState(false);
   const [menu, setMenu] = useState(false);
-  const home = pathname === "/";
 
   return (
     <header className="site-head">
@@ -41,17 +40,7 @@ export function GazetteHeader() {
               key={link.label}
               href={link.href}
               aria-current={
-                link.href === "/archives"
-                  ? pathname === "/archives"
-                    ? "page"
-                    : undefined
-                  : link.href === "/visiteurs"
-                    ? pathname === "/visiteurs"
-                      ? "page"
-                      : undefined
-                    : link.label === "Accueil" && home
-                      ? "page"
-                      : undefined
+                pathname === (link.href === "/#une" ? "/" : link.href) ? "page" : undefined
               }
             >
               {link.label}

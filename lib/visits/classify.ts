@@ -161,7 +161,7 @@ export function classifyAgent(userAgent: string) {
 }
 
 export function articleSlugFromPath(pathname: string) {
-  if (pathname === "/" || pathname === "/visiteurs" || pathname === "/archives") return null;
+  if (pathname === "/" || pathname === "/visiteurs" || pathname === "/avis" || pathname === "/archives") return null;
   if (pathname.startsWith("/studio") || pathname.startsWith("/api")) return null;
   try {
     const slug = decodeURIComponent(pathname.slice(1));

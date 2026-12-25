@@ -377,6 +377,7 @@ function articles(rows: VisitRow[]): ArticleRank[] {
 function pageName(path: string) {
   if (path === "/") return "Accueil";
   if (path === "/visiteurs") return "Visiteurs";
+  if (path === "/avis") return "Avis";
   if (path === "/archives") return "Archives";
   return path;
 }

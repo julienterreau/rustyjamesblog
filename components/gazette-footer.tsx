@@ -61,6 +61,17 @@ export async function GazetteFooter() {
           </Suspense>
         </div>
       </div>
+      <div className="wrap foot-legal-row">
+        <p className="foot-legal">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3 5 5.8v5.4c0 4.4 2.9 8 7 9.8 4.1-1.8 7-5.4 7-9.8V5.8L12 3Z" />
+            <path d="m9 11.8 2.2 2.2 4-4.2" />
+          </svg>
+          <span>
+            <b>Design &amp; contenus originaux</b> · © Création Rusty James · Reproduction interdite
+          </span>
+        </p>
+      </div>
       <div className="foot-bottom">
         <div className="wrap foot-bottom-in">
           <span>© 2009–2026 Rusty James News. Journalisme d&apos;investigation citoyen.</span>

@@ -3,6 +3,7 @@ import { articlePath, getGazette, type ArticleSummary } from "@/lib/articles";
 import { THEMES, themeById } from "@/lib/themes";
 import { FeedlyBadge } from "@/components/feedly-follow";
 import { GazetteSubscribe } from "@/components/gazette-subscribe";
+import { LikeCard } from "@/components/like-card";
 import { ShareArticle } from "@/components/share-article";
 import { ReaderMap } from "@/components/visits/reader-map";
 import { getVisitorStats } from "@/lib/visits/stats";
@@ -365,6 +366,7 @@ async function GazetteHome({ searchParams }: { searchParams: Promise<HomeParams>
           <Suspense fallback={<div className="readers-stage" />}>
             <HomeReaders />
           </Suspense>
+          <LikeCard />
         </div>
       </section>
     </main>

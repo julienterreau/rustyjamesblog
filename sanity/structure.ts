@@ -7,5 +7,6 @@ export const structure: StructureResolver = (S) =>
       S.documentTypeListItem("article").title("Articles"),
       S.documentTypeListItem("category").title("Catégories"),
       S.documentTypeListItem("author").title("Auteurs"),
+      S.documentTypeListItem("review").title("Avis"),
       S.documentTypeListItem("subscriber").title("Abonnés"),
     ]);

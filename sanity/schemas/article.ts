@@ -89,7 +89,7 @@ export const article = defineType({
       title: "Lien YouTube (vidéo ou live)",
       type: "url",
       group: "publication",
-      description: "Adresse YouTube ou code iframe. Live décoché : vidéo normale, sur autant d’articles que voulu. Live coché : direct. Une vidéo de couverture envoyée passe avant, sauf en live.",
+      description: "Adresse YouTube ou code iframe. Live décoché : vidéo normale, sur autant d’articles que voulu. Live coché : direct. Si ce champ est vide, la première vidéo YouTube du texte est utilisée. Une vidéo de couverture envoyée passe avant, sauf en live.",
       validation: (rule) =>
         rule.custom((value, context) => {
           const parent = context.parent as { live?: boolean } | undefined;

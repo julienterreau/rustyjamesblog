@@ -12,6 +12,10 @@ export async function POST(request: NextRequest) {
   try {
     const { isValidSignature, body } = await parseBody<{ _id?: string; _type?: string }>(request, secret, true);
     if (!isValidSignature) return NextResponse.json({ ok: false }, { status: 401 });
+    if (body?._type === "review") {
+      revalidateTag("reviews", { expire: 0 });
+      return NextResponse.json({ ok: true });
+    }
     if (body?._type && !TYPES.has(body._type)) return NextResponse.json({ ok: true });
     revalidateTag("articles", { expire: 0 });
 

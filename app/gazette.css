@@ -609,6 +609,14 @@ a.fil-btn,a.btn-ghost{display:inline-flex;align-items:center;justify-content:cen
 .ff-row{display:flex}
 .ff-row input{flex:1;min-width:0;border-right:none}
 .ff-row button{width:auto;white-space:nowrap;padding:.5rem 1rem}
+.foot-legal-row{padding-bottom:1.5rem}
+.foot-legal{
+  display:inline-flex;align-items:center;gap:.65rem;padding:.6rem .9rem;
+  border:1px solid var(--line);border-left:2px solid var(--red);background:var(--wire);
+  font-size:.75rem;line-height:1.5;color:var(--tertiary);
+}
+.foot-legal b{color:var(--paper)}
+.foot-legal svg{width:1.125rem;height:1.125rem;flex-shrink:0;fill:none;stroke:var(--red);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .foot-bottom{border-top:1px solid var(--line)}
 .foot-bottom-in{
   padding-top:1rem;padding-bottom:1rem;display:flex;flex-direction:column;gap:.5rem;
@@ -1159,6 +1167,18 @@ a.fil-btn,a.btn-ghost{display:inline-flex;align-items:center;justify-content:cen
   font-variant-numeric:tabular-nums;
 }
 .readers-where{margin-top:auto;font-size:.84rem;color:var(--muted)}
+.like-card{flex-direction:row;align-items:center;justify-content:space-between;gap:1rem;height:auto}
+.home-map .like-card{margin-top:1.25rem}
+.like-btn{
+  display:inline-flex;align-items:center;gap:.5rem;flex-shrink:0;min-height:2.75rem;padding:0 1.1rem;
+  border:1px solid var(--red);background:transparent;color:var(--paper);cursor:pointer;
+  font-family:var(--sans);font-size:.8125rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  transition:background-color .2s ease;
+}
+.like-btn svg{width:1.25rem;height:1.25rem;fill:none;stroke:var(--red);stroke-width:1.75;stroke-linejoin:round}
+.like-btn:hover{background:rgba(239,0,63,.15)}
+.like-btn[aria-pressed="true"]{background:var(--red)}
+.like-btn[aria-pressed="true"] svg{fill:var(--paper);stroke:var(--paper)}
 .readers-hint{margin:0;font-size:.84rem;color:var(--muted);text-align:right}
 .readers-aside{display:flex;flex-direction:column;align-items:flex-end;gap:.85rem;padding-bottom:.15rem}
 .readers-lands{display:flex;flex-wrap:wrap;gap:.4rem;margin:.85rem 0 0;padding:0;list-style:none}
@@ -1176,6 +1196,81 @@ a.fil-btn,a.btn-ghost{display:inline-flex;align-items:center;justify-content:cen
 }
 @media (max-width:640px){
   .readers-counts{grid-template-columns:1fr}
+}
+
+/* ---------- avis (livre d'or) ---------- */
+.avis-hero{
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:2.75rem 1rem 3rem;border-bottom:1px solid var(--line);
+}
+.avis-crumb{font-size:.75rem;color:var(--muted)}
+.avis-crumb a:hover{color:var(--paper)}
+.avis-crumb b{color:var(--paper)}
+.avis-kicker{
+  display:flex;align-items:center;gap:.65rem;margin-top:1.25rem;
+  font-size:.75rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--red);
+}
+.avis-kicker::before,.avis-kicker::after{content:"";width:1.4rem;height:2px;background:var(--red)}
+.avis h1{
+  margin:.85rem 0 .7rem;font-family:var(--serif);font-weight:700;
+  font-size:clamp(2.5rem,6vw,3.75rem);line-height:1.02;letter-spacing:-.02em;color:var(--paper);
+}
+.avis-lede{max-width:34rem;font-size:1rem;line-height:1.6;color:var(--tertiary)}
+.avis-in{max-width:51.25rem;margin:0 auto;padding:2.5rem 1rem 4rem}
+.avis h2{font-family:var(--serif);font-weight:700;font-size:1.75rem;line-height:1.15;color:var(--paper)}
+.avis-write{padding:1.25rem;background:var(--wire);border:1px solid var(--line);border-top:2px solid var(--red)}
+.avis-write > p{margin-top:.4rem;color:var(--muted)}
+.avis-form{position:relative;display:flex;flex-direction:column;gap:.9rem;margin-top:1.25rem}
+.avis-trap{position:absolute;left:-9999px;width:0;height:0;opacity:0}
+.avis-form label > span{display:block;margin-bottom:.4rem;font-size:.8125rem;font-weight:700;color:var(--paper)}
+.avis-form label input,.avis-form textarea{
+  display:block;width:100%;padding:.75rem .9rem;border:1px solid var(--line);border-radius:0;
+  background:var(--ink);color:var(--paper);font-family:inherit;font-size:1rem;line-height:1.5;
+}
+.avis-form textarea{resize:vertical}
+.avis-form ::placeholder{color:var(--muted);opacity:1}
+.avis-form label input:focus,.avis-form textarea:focus{outline:none;border-color:var(--red)}
+.avis-form-end{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem}
+.avis-form-end p{color:var(--tertiary)}
+.avis-form-end p.is-error,.avis-failed{color:var(--red-bright)}
+.avis-submit{
+  min-height:2.75rem;padding:0 1.25rem;background:var(--red);color:var(--paper);
+  font-size:.8125rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;transition:background-color .2s ease;
+}
+.avis-submit:hover{background:#c80035}
+.avis-submit:disabled{opacity:.6;cursor:default}
+.avis-all{margin-top:2.5rem}
+.avis-all.is-empty{text-align:center}
+.avis-empty{margin-top:.75rem;color:var(--muted)}
+.avis-list{display:flex;flex-direction:column;gap:1rem;margin-top:1.25rem;list-style:none}
+.avis-card{padding:1rem 1.1rem;background:var(--wire);border:1px solid var(--line)}
+.avis-card header{display:flex;align-items:center;gap:.75rem}
+.avis-card header > div{min-width:0}
+.avis-initial{
+  display:grid;place-items:center;flex-shrink:0;width:2.25rem;height:2.25rem;
+  background:var(--red);color:var(--paper);font-family:var(--serif);font-size:1.125rem;font-weight:700;
+}
+.avis-author{font-weight:700;color:var(--paper);overflow-wrap:anywhere}
+.avis-date{font-size:.75rem;color:var(--muted)}
+.avis-message{margin-top:.75rem;font-size:.9375rem;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere}
+.avis-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.75rem}
+.avis-reaction,.avis-plus{
+  display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-width:2.25rem;height:2.25rem;padding:0 .6rem;
+  border:1px solid var(--line);background:var(--ink);color:var(--paper);font-weight:600;
+}
+.avis-reaction:hover,.avis-plus:hover,.avis-reaction[aria-pressed="true"]{border-color:var(--red)}
+.avis-reaction[aria-pressed="true"]{background:rgba(239,0,63,.15)}
+.avis-reply{height:2.25rem;padding:0 .5rem;font-weight:700;color:var(--paper)}
+.avis-reply:hover{color:var(--red-bright)}
+.avis-picker{display:flex;flex-wrap:wrap;gap:.25rem;flex-basis:100%}
+.avis-picker button{width:2.5rem;height:2.5rem;border:1px solid var(--line);background:var(--ink);font-size:1.125rem}
+.avis-picker button:hover{border-color:var(--red)}
+.avis-failed{margin-top:.5rem}
+.avis-replies{display:flex;flex-direction:column;gap:.75rem;margin-top:.75rem;padding-left:.9rem;border-left:1px solid var(--line);list-style:none}
+/* au-delà de trois niveaux, les réponses ne se décalent plus : elles resteraient illisibles sur mobile */
+.avis-replies .avis-replies .avis-replies .avis-replies{padding-left:0;border-left:0}
+@media (min-width:640px){
+  .avis-write{padding:1.75rem}
 }
 
 @media (prefers-reduced-motion:reduce){

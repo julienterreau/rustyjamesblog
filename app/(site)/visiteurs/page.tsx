@@ -1,3 +1,4 @@
+import { LikeCard } from "@/components/like-card";
 import { ReaderMap } from "@/components/visits/reader-map";
 import { getArchiveVisits, getVisitorStats } from "@/lib/visits/stats";
 import type { Metadata } from "next";
@@ -50,11 +51,14 @@ async function ReaderBoard() {
             <p className="readers-where">En direct · {unit(countries, "pays", "pays")}</p>
           </aside>
         </div>
-        <div className="readers-aside">
-          <p className="readers-hint">
-            {stats.visits === 0 ? "Aucune visite pour l'instant." : stats.points.length > 0 ? "Cliquez sur un point" : "Aucun pays localisé pour l'instant."}
-          </p>
-        </div>
+        <LikeCard />
+        {stats.points.length === 0 ? (
+          <div className="readers-aside">
+            <p className="readers-hint">
+              {stats.visits === 0 ? "Aucune visite pour l'instant." : "Aucun pays localisé pour l'instant."}
+            </p>
+          </div>
+        ) : null}
       </div>
     </>
   );

@@ -1,4 +1,5 @@
 import { apiClient } from "@/sanity/lib/client";
+import { isLoneMediaPaste, mediaEmbedSrc, youtubePlayerSrc } from "@/lib/embeds";
 import { sanityImageSource } from "@/sanity/lib/image";
 import { THEMES } from "@/lib/themes";
 import type { PortableTextBlock } from "@portabletext/react";
@@ -108,6 +109,8 @@ type RawArticle = {
   videoUrl?: string | null;
   live?: boolean | null;
   liveYoutubeUrl?: string | null;
+  bodyEmbed?: string | null;
+  bodyStart?: string | null;
   categories?: unknown;
   legacyHtml?: string | null;
   body?: PortableTextBlock[] | null;
@@ -136,6 +139,8 @@ const ARTICLE_PROJECTION = `{
   "videoUrl": coverVideo.asset->url,
   live,
   liveYoutubeUrl,
+  "bodyEmbed": body[_type == "embed"][0].url,
+  "bodyStart": select(body[0]._type == "block" => array::join(body[0].children[].text, "")),
   "categories": categories[]._ref
 }`;
 
@@ -158,6 +163,15 @@ function coverImage(row: RawArticle) {
   return images[0] ?? null;
 }
 
+/** Lien YouTube de l'article : le champ dédié, sinon la vidéo du texte (bloc vidéo, ou adresse collée en première ligne). */
+function youtubeLink(row: RawArticle) {
+  const field = row.liveYoutubeUrl?.trim();
+  if (field) return field;
+  if (row.bodyEmbed && youtubePlayerSrc(row.bodyEmbed)) return mediaEmbedSrc(row.bodyEmbed);
+  if (row.bodyStart && isLoneMediaPaste(row.bodyStart) && youtubePlayerSrc(row.bodyStart)) return mediaEmbedSrc(row.bodyStart);
+  return null;
+}
+
 function toSummary(row: RawArticle): CatalogArticle | null {
   if (!row.slug) return null;
   const published = iso(row.publishedAt);
@@ -173,8 +187,7 @@ function toSummary(row: RawArticle): CatalogArticle | null {
     image: coverImage(row),
     videoUrl: typeof row.videoUrl === "string" && row.videoUrl ? row.videoUrl : null,
     live: row.live === true,
-    liveYoutubeUrl:
-      typeof row.liveYoutubeUrl === "string" && row.liveYoutubeUrl.trim() ? row.liveYoutubeUrl.trim() : null,
+    liveYoutubeUrl: youtubeLink(row),
     modified: iso(row.modifiedOn),
     categories: themeIds(row.categories),
     parisDay: place?.day ?? null,
