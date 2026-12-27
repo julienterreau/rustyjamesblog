@@ -1,8 +1,8 @@
 import "server-only";
-import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
+import { neon, neonConfig, Pool } from "@neondatabase/serverless";
 import type { VisitRow } from "@/lib/visits/types";
 
-type Sql = NeonQueryFunction<false, false>;
+type Sql = (strings: TemplateStringsArray, ...values: unknown[]) => Promise<Record<string, unknown>[]>;
 
 type VisitSqlRow = {
   id: string;
@@ -33,8 +33,23 @@ function databaseUrl() {
 export function visitsSql(): Sql {
   const url = databaseUrl();
   if (!url) throw new Error("DATABASE_URL est absent.");
-  sqlClient ??= neon(url);
+  sqlClient ??= connect(url);
   return sqlClient;
+}
+
+function connect(url: string): Sql {
+  if (new URL(url).hostname.endsWith(".neon.tech")) return neon(url);
+
+  // PostgreSQL du VPS : le proxy de Coolify (neondatabase/wsproxy) n'accepte que les WebSockets, sur /v1.
+  neonConfig.wsProxy = (host) => `${host}/v1`;
+  neonConfig.pipelineConnect = false;
+  const pool = new Pool({ connectionString: url, max: 5, connectionTimeoutMillis: 10_000, query_timeout: 20_000 });
+  // Sans écouteur, la coupure d'une connexion inactive arrêterait le serveur.
+  pool.on("error", () => console.warn("Connexion à la base interrompue."));
+  return async (strings, ...values) => {
+    const text = strings.reduce((query, part, index) => `${query}$${index}${part}`);
+    return (await pool.query(text, values)).rows;
+  };
 }
 
 export function ensureVisitsTable() {
