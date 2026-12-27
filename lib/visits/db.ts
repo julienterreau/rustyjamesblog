@@ -147,6 +147,12 @@ export async function countVisits() {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
 
+export async function countVisitsBefore(date: Date) {
+  await ensureVisitsTable();
+  const rows = await visitsSql()`SELECT count(*)::int AS n FROM visits WHERE occurred_at < ${date.toISOString()}`;
+  return Number(rows[0]?.n ?? 0);
+}
+
 export async function listVisits(from: Date, to: Date, limit: number) {
   await ensureVisitsTable();
   const sql = visitsSql();

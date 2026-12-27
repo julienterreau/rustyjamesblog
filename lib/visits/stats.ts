@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { articlePath } from "@/lib/articles";
 import { countOnlineVisitors, countVisits, listRecentVisits, listVisits } from "@/lib/visits/db";
 import { countryCentroid } from "@/lib/visits/country-centroids";
+import { getLegacyVisits, NEON_VISITS, type LegacyVisits } from "@/lib/visits/legacy";
 import { projectCity } from "@/lib/visits/projection";
 import type {
   ArticleRank,
@@ -36,9 +37,14 @@ export async function getArchiveVisits() {
   "use cache";
   cacheLife({ stale: 60, revalidate: 60, expire: 600 });
   cacheTag("visits");
-  const recorded = await countVisits();
-  const extra = Number.isFinite(recorded) ? Math.max(0, Math.floor(recorded)) : 0;
-  return ARCHIVE_BASELINE + extra;
+  try {
+    const [recorded, legacy] = await Promise.all([countVisits(), getLegacyVisits()]);
+    const extra = Number.isFinite(recorded) ? Math.max(0, Math.floor(recorded)) : 0;
+    return ARCHIVE_BASELINE + legacy.visits + extra;
+  } catch (error) {
+    warnUnavailable(error);
+    return ARCHIVE_BASELINE + NEON_VISITS.visits;
+  }
 }
 
 export async function getVisitorStats(period: Period): Promise<VisitorStats> {
@@ -48,12 +54,32 @@ export async function getVisitorStats(period: Period): Promise<VisitorStats> {
 
   const now = new Date();
   const range = periodRange(period, now);
-  const start = range.previousFrom ?? range.from;
-  const rows = await fetchRows(start, range.to);
-  const partial = rows.length >= LIMIT;
-  const stats = assemble(rows, period, now, partial);
-  const live = await queryLive();
-  return { ...stats, live };
+  try {
+    const rows = await fetchRows(range.previousFrom ?? range.from, range.to);
+    const live = await queryLive();
+    const legacy = period === "tout" ? await getLegacyVisits() : undefined;
+    return buildStats(rows, period, now, live, legacy);
+  } catch (error) {
+    warnUnavailable(error);
+    return buildStats([], period, now, { online: 0, visits: [] }, period === "tout" ? NEON_VISITS : undefined);
+  }
+}
+
+function buildStats(rows: VisitRow[], period: Period, now: Date, live: LiveSnapshot, legacy?: LegacyVisits): VisitorStats {
+  const stats = assemble(rows, period, now, rows.length >= LIMIT);
+  if (!legacy) return { ...stats, live };
+  return {
+    ...stats,
+    visits: stats.visits + legacy.visits,
+    points: mapPoints(rows, now, legacy),
+    countries: rankCountries(rows, legacy),
+    live,
+  };
+}
+
+/** Base injoignable : les pages restent affichées avec les derniers totaux connus, jusqu'au prochain essai. */
+function warnUnavailable(error: unknown) {
+  console.warn("Visites illisibles, totaux sauvegardés affichés.", error instanceof Error ? error.name : "");
 }
 
 export async function getLiveSnapshot(): Promise<LiveSnapshot> {
@@ -195,14 +221,16 @@ function chartHint(period: Period) {
   return "Depuis le lancement";
 }
 
-function mapPoints(rows: VisitRow[], now: Date): MapPoint[] {
+function mapPoints(rows: VisitRow[], now: Date, legacy?: LegacyVisits): MapPoint[] {
   const recentAfter = now.getTime() - 86_400_000;
   const isRecent = (row: VisitRow) => {
     const time = Date.parse(row.occurredAt);
     return Number.isFinite(time) && time >= recentAfter;
   };
   const groups = new Map<string, MapPoint>();
-  const unlocated = new Map<string, { count: number; recent: boolean }>();
+  const unlocated = new Map<string, { count: number; recent: boolean }>(
+    Object.entries(legacy?.countries ?? {}).map(([code, count]) => [code, { count, recent: false }]),
+  );
   for (const row of rows) {
     if (typeof row.latitude !== "number" || typeof row.longitude !== "number") {
       if (row.country) {
@@ -253,8 +281,10 @@ function mapPoints(rows: VisitRow[], now: Date): MapPoint[] {
   return [...groups.values()].sort((a, b) => b.count - a.count);
 }
 
-function rankCountries(rows: VisitRow[]): CountryRank[] {
-  const groups = new Map<string, { count: number; cities: Map<string, number> }>();
+function rankCountries(rows: VisitRow[], legacy?: LegacyVisits): CountryRank[] {
+  const groups = new Map<string, { count: number; cities: Map<string, number> }>(
+    Object.entries(legacy?.countries ?? {}).map(([code, count]) => [code, { count, cities: new Map() }]),
+  );
   for (const row of rows) {
     if (!row.country) continue;
     const group = groups.get(row.country) ?? { count: 0, cities: new Map() };
@@ -262,7 +292,7 @@ function rankCountries(rows: VisitRow[]): CountryRank[] {
     if (row.city) group.cities.set(row.city, (group.cities.get(row.city) ?? 0) + 1);
     groups.set(row.country, group);
   }
-  const total = rows.length || 1;
+  const total = rows.length + (legacy?.visits ?? 0) || 1;
   return [...groups.entries()]
     .sort((a, b) => b[1].count - a[1].count)
     .map(([code, group]) => ({
